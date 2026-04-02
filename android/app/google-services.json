@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "98675435154",
+    "project_id": "aura-notes-daf7b",
+    "storage_bucket": "aura-notes-daf7b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:98675435154:android:5d3fba045189d2ce27284b",
+        "android_client_info": {
+          "package_name": "com.atmgbtv.auranotes"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBc4yoZk_yCy857OQKT62Ly1eQBg2TUMfA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
