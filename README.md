@@ -1,63 +1,88 @@
 # Aura Notes
 
-A Personal Notes App built with Flutter, Riverpod, GoRouter, Firebase Auth, and Firestore.
+Aura Notes is a Flutter personal notes app that uses Firebase Authentication, Cloud Firestore, Riverpod, and GoRouter.
 
 ## Folder Structure
-
-The project follows a **Feature-First Architecture** inside the `lib/` directory:
 
 ```text
 lib/
 ├── core/
-│   ├── router/         # Contains GoRouter configuration and route guards
-│   ├── theme/          # Contains AppTheme (Light mode, black & white UI)
-│   └── utils/          # General utilities
+│   ├── router/
+│   │   └── app_router.dart
+│   └── theme/
+│       └── app_theme.dart
+├── firebase_options.dart
 ├── features/
-│   ├── auth/           # Authentication Feature
-│   │   ├── data/       # Repositories (Firebase & Mock implementations)
-│   │   ├── domain/     # Auth Repository Interfaces
-│   │   └── presentation/# UI (Login, Register, Profile, Splash)
-│   └── notes/          # Notes Management Feature
-│       ├── data/       # Repositories (Firebase & Mock implementations)
-│       ├── domain/     # Models and Repository Interfaces
-│       └── presentation/# UI (Home, Note Editor, PDF Export)
-└── main.dart           # Entry point and ProviderScope setup
+│   ├── auth/
+│   │   ├── data/
+│   │   │   ├── auth_repository_firebase.dart
+│   │   │   └── auth_repository_mock.dart
+│   │   ├── domain/
+│   │   │   └── auth_repository.dart
+│   │   └── presentation/
+│   │       ├── auth_providers.dart
+│   │       ├── login_screen.dart
+│   │       ├── profile_screen.dart
+│   │       ├── register_screen.dart
+│   │       └── splash_screen.dart
+│   └── notes/
+│       ├── data/
+│       │   ├── notes_repository_firebase.dart
+│       │   └── notes_repository_mock.dart
+│       ├── domain/
+│       │   ├── note_model.dart
+│       │   └── notes_repository.dart
+│       └── presentation/
+│           ├── home_screen.dart
+│           ├── note_editor_screen.dart
+│           ├── notes_providers.dart
+│           └── pdf_export_service.dart
+└── main.dart
 ```
 
 ## Auth Flow
 
-The Authentication flow manages users seamlessly utilizing **Firebase Authentication**:
+1. `main.dart` initializes Firebase with `DefaultFirebaseOptions.currentPlatform` and starts `ProviderScope`.
+2. `authBootstrapProvider` runs on app start, reads `remember_me` from `SharedPreferences`, and calls `AuthRepository.onAppStart(...)`.
+3. If remember me is off, the stored Firebase session is cleared on cold start.
+4. `authStateChangesProvider` exposes the authentication stream from the repository.
+5. `GoRouter` protects `/home`, `/home/editor`, and `/home/profile`. Unauthenticated users are redirected to `/login`.
+6. After login or registration, the Firebase ID token is stored in `flutter_secure_storage`.
+7. On logout, Firebase signs out, the stored token is deleted, and the router redirects to `/login`.
 
-1. **Splash Screen**: On app start, the splash screen acts as an entry point where it checks if the "Remember Me" toggle was previously off. If it was disabled, it immediately calls `signOut()` behind the scenes before proceeding.
-2. **Login/Register**: Forms for signing in or registering using Email and Password. Upon success, the session starts.
-3. **State Management**: A Riverpod `StreamProvider` explicitly listens to `FirebaseAuth.instance.authStateChanges()`.
-4. **Route Guards**: `GoRouter` observes the authentication state stream. If a user tries to access `/home` or `/home/*` without being authenticated, they are automatically redirected to `/login`.
-5. **Secure Token Storage**: The application safely queries and performs silent refreshes of JWT tokens, caching them using `flutter_secure_storage`.
-6. **Mock Fallback**: If you do not have Firebase initialized (e.g., `google-services.json` missing on Android), the app flawlessly falls back to a Mock Auth layer allowing manual review of UI/UX.
+## Notes Flow
+
+- Notes are stored only in `users/{uid}/notes/{noteId}`.
+- Each note contains `title`, `body`, `createdAt`, and `updatedAt`.
+- `notesProvider` exposes a Firestore stream for the current authenticated user.
+- Before Firestore read/write operations, the repository refreshes the Firebase ID token using `getIdToken(true)`.
 
 ## Firestore Security Rules
 
-To ensure that personal notes remain private, we enforce the following **Firestore Security Rules**:
+The project includes the rules in `firestore.rules`:
 
 ```javascript
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Users can only access their own notes nested under them
     match /users/{userId}/notes/{noteId} {
-      // Allow read/write if the request originates from the owner
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
   }
 }
 ```
 
-These rules verify that the incoming user's `auth.uid` explicitly matches the document path ID segment `userId`, strictly barring access to unauthorized individuals.
+## Run the App
 
-## Building and Running
+1. Make sure `flutterfire configure` has been run for your Firebase project.
+2. Keep `android/app/google-services.json` locally, but do not commit it.
+3. Run `flutter pub get`.
+4. Run `flutter run`.
 
-1. Drop your `google-services.json` into `android/app/` to utilize actual Firebase functions.
-2. Run `flutter pub get`.
-3. Run `flutter run`.
+## Build Debug APK
 
-(Note: App operates entirely in a Mock Mode out of the box until Firebase configurations are securely provided.)
+Run:
+
+```bash
+flutter build apk --debug
+```

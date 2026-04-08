@@ -2,100 +2,208 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
-  // Using Google Fonts substitutes for the requested fonts:
-  // San Francisco Pro -> Inter (very similar for UI) or specify Inter directly for all
-  // Since SF Pro is restricted to Apple, we'll use Inter for headers and Roboto/Inter for body.
-  // Actually, Inter is the best modern replacement for SF Pro in Flutter.
-  
+  static const _background = Color(0xFFF6F3EE);
+  static const _surface = Color(0xFFFFFCF7);
+  static const _primary = Color(0xFF171717);
+  static const _secondaryText = Color(0xFF6A655D);
+  static const _border = Color(0xFFE4DDD2);
+
   static ThemeData get lightTheme {
+    final baseTextTheme = GoogleFonts.manropeTextTheme().copyWith(
+      displayMedium: GoogleFonts.manrope(
+        fontSize: 34,
+        fontWeight: FontWeight.w800,
+        color: _primary,
+        letterSpacing: -1.2,
+      ),
+      headlineLarge: GoogleFonts.manrope(
+        fontSize: 28,
+        fontWeight: FontWeight.w800,
+        color: _primary,
+        letterSpacing: -0.8,
+      ),
+      headlineMedium: GoogleFonts.manrope(
+        fontSize: 24,
+        fontWeight: FontWeight.w700,
+        color: _primary,
+        letterSpacing: -0.5,
+      ),
+      titleLarge: GoogleFonts.manrope(
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+        color: _primary,
+      ),
+      titleMedium: GoogleFonts.manrope(
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+        color: _primary,
+      ),
+      bodyLarge: GoogleFonts.dmSans(
+        fontSize: 16,
+        fontWeight: FontWeight.w500,
+        color: _primary,
+        height: 1.45,
+      ),
+      bodyMedium: GoogleFonts.dmSans(
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+        color: _secondaryText,
+        height: 1.5,
+      ),
+      bodySmall: GoogleFonts.dmSans(
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+        color: _secondaryText,
+      ),
+      labelLarge: GoogleFonts.dmSans(
+        fontSize: 14,
+        fontWeight: FontWeight.w700,
+        color: _primary,
+      ),
+    );
+
     return ThemeData(
       useMaterial3: true,
-      scaffoldBackgroundColor: Colors.white,
-      primaryColor: Colors.black,
+      scaffoldBackgroundColor: _background,
       colorScheme: const ColorScheme.light(
-        primary: Colors.black,
-        secondary: Colors.black87,
-        surface: Colors.white,
-        error: Colors.red,
+        primary: _primary,
+        secondary: Color(0xFF8A7F6B),
+        surface: _surface,
         onPrimary: Colors.white,
         onSecondary: Colors.white,
-        onSurface: Colors.black,
+        onSurface: _primary,
+        error: Color(0xFFB3261E),
         onError: Colors.white,
       ),
-      // Inter is widely considered the best cross-platform alternative to SF Pro.
-      // We will use Inter for Headlines (Main elements)
-      // and Roboto for Secondary (Body/Subtitles)
-      textTheme: GoogleFonts.interTextTheme().copyWith(
-        displayLarge: GoogleFonts.inter(color: Colors.black, fontWeight: FontWeight.bold),
-        displayMedium: GoogleFonts.inter(color: Colors.black, fontWeight: FontWeight.bold),
-        displaySmall: GoogleFonts.inter(color: Colors.black, fontWeight: FontWeight.bold),
-        headlineMedium: GoogleFonts.inter(color: Colors.black, fontWeight: FontWeight.w600),
-        titleLarge: GoogleFonts.inter(color: Colors.black, fontWeight: FontWeight.w700, fontSize: 20),
-        bodyLarge: GoogleFonts.roboto(color: Colors.black),
-        bodyMedium: GoogleFonts.roboto(color: Colors.black87),
-        bodySmall: GoogleFonts.roboto(color: Colors.black87),
-      ),
+      textTheme: baseTextTheme,
       appBarTheme: AppBarTheme(
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        backgroundColor: Colors.transparent,
+        foregroundColor: _primary,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: false,
-        iconTheme: const IconThemeData(color: Colors.black),
-        titleTextStyle: GoogleFonts.inter(
-          color: Colors.black, 
-          fontSize: 24, 
-          fontWeight: FontWeight.w700
+        iconTheme: const IconThemeData(color: _primary, size: 22),
+        titleTextStyle: GoogleFonts.manrope(
+          fontSize: 24,
+          fontWeight: FontWeight.w800,
+          color: _primary,
+          letterSpacing: -0.6,
         ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: _primary,
+        contentTextStyle: GoogleFonts.dmSans(
+          color: Colors.white,
+          fontWeight: FontWeight.w600,
+        ),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.black,
+          backgroundColor: _primary,
           foregroundColor: Colors.white,
+          minimumSize: const Size.fromHeight(56),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(22),
           ),
-          textStyle: GoogleFonts.inter(fontWeight: FontWeight.w600),
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
           elevation: 0,
+          textStyle: GoogleFonts.manrope(
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.2,
+          ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: Colors.black,
-          textStyle: GoogleFonts.inter(fontWeight: FontWeight.w500),
+          foregroundColor: _primary,
+          textStyle: GoogleFonts.dmSans(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: _primary,
+          minimumSize: const Size.fromHeight(54),
+          side: const BorderSide(color: _border),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          textStyle: GoogleFonts.manrope(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: _surface,
+        hintStyle: GoogleFonts.dmSans(
+          color: _secondaryText,
+          fontWeight: FontWeight.w500,
+        ),
+        labelStyle: GoogleFonts.dmSans(
+          color: _secondaryText,
+          fontWeight: FontWeight.w600,
+        ),
+        prefixIconColor: _secondaryText,
+        suffixIconColor: _secondaryText,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: 18,
+        ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade200),
+          borderRadius: BorderRadius.circular(22),
+          borderSide: const BorderSide(color: _border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade200),
+          borderRadius: BorderRadius.circular(22),
+          borderSide: const BorderSide(color: _border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.black, width: 1.5),
+          borderRadius: BorderRadius.circular(22),
+          borderSide: const BorderSide(color: _primary, width: 1.4),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        labelStyle: GoogleFonts.roboto(color: Colors.black54),
-        hintStyle: GoogleFonts.roboto(color: Colors.black38),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(22),
+          borderSide: const BorderSide(color: Color(0xFFB3261E)),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(22),
+          borderSide: const BorderSide(color: Color(0xFFB3261E), width: 1.4),
+        ),
       ),
-      floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: Colors.black,
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: _primary,
         foregroundColor: Colors.white,
-        extendedTextStyle: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-      cardTheme: CardThemeData(
-        color: Colors.white,
         elevation: 0,
+        focusElevation: 0,
+        hoverElevation: 0,
+        highlightElevation: 0,
+        shape: StadiumBorder(),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+        side: const BorderSide(color: _border),
+        fillColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return _primary;
+          }
+          return Colors.transparent;
+        }),
+      ),
+      dividerTheme: const DividerThemeData(color: _border, thickness: 1),
+      cardTheme: CardThemeData(
+        color: _surface,
+        elevation: 0,
+        margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: Colors.grey.shade200),
+          borderRadius: BorderRadius.circular(28),
+          side: const BorderSide(color: _border),
         ),
       ),
     );

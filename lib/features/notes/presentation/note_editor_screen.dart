@@ -2,8 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:uuid/uuid.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import 'package:uuid/uuid.dart';
 import '../domain/note_model.dart';
 import 'notes_providers.dart';
 import '../../auth/presentation/auth_providers.dart';
@@ -21,25 +21,20 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   final _titleController = TextEditingController();
   final _bodyController = TextEditingController();
   Note? _existingNote;
+  bool _didPopulateFields = false;
   bool _isSaving = false;
 
   @override
-  void initState() {
-    super.initState();
-    if (widget.noteId != null) {
-      final notes = ref.read(notesProvider).value ?? [];
-      try {
-        _existingNote = notes.firstWhere((n) => n.id == widget.noteId);
-        _titleController.text = _existingNote!.title;
-        _bodyController.text = _existingNote!.body;
-      } catch (_) {}
-    }
+  void dispose() {
+    _titleController.dispose();
+    _bodyController.dispose();
+    super.dispose();
   }
 
   Future<void> _saveNote() async {
     final title = _titleController.text.trim();
     final body = _bodyController.text.trim();
-    
+
     if (title.isEmpty && body.isEmpty) {
       context.pop();
       return;
@@ -49,7 +44,9 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
     final uid = ref.read(authRepositoryProvider).currentUserUid;
     if (uid == null) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Error: User not authenticated')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Error: User not authenticated')),
+        );
         setState(() => _isSaving = false);
       }
       return;
@@ -85,7 +82,9 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
         if (e is TimeoutException) {
           context.pop();
         } else {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Error: $e')));
           setState(() => _isSaving = false);
         }
       }
@@ -94,66 +93,150 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final existingNote = ref.watch(noteByIdProvider(widget.noteId));
+    if (!_didPopulateFields && existingNote != null) {
+      _existingNote = existingNote;
+      _titleController.text = existingNote.title;
+      _bodyController.text = existingNote.body;
+      _didPopulateFields = true;
+    }
+
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
-        leading: IconButton(
-          icon: Icon(LucideIcons.chevronLeft),
-          onPressed: () => context.pop(),
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: _ToolbarButton(
+            icon: LucideIcons.chevronLeft,
+            onPressed: () => context.pop(),
+          ),
         ),
-        title: Text(_existingNote == null ? 'New Note' : 'Edit Note'),
-        actions: [
-          if (_isSaving)
-            const Padding(
-              padding: EdgeInsets.all(16.0),
-              child: SizedBox(
-                width: 20, height: 20,
-                child: CircularProgressIndicator(color: Colors.black, strokeWidth: 2),
-              ),
-            )
-          else
-            IconButton(
-              icon: Icon(LucideIcons.check),
-              onPressed: _saveNote,
-            ),
-        ],
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TextField(
-              controller: _titleController,
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.black),
-              decoration: const InputDecoration(
-                hintText: 'Title',
-                border: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                fillColor: Colors.transparent,
-                contentPadding: EdgeInsets.zero,
-              ),
+            Text(
+              existingNote == null ? 'New note' : 'Edit note',
+              style: theme.textTheme.titleLarge,
             ),
-            const SizedBox(height: 8),
-            const Divider(color: Colors.black12, height: 1),
-            const SizedBox(height: 16),
-            Expanded(
-              child: TextField(
-                controller: _bodyController,
-                maxLines: null,
-                expands: true,
-                style: const TextStyle(fontSize: 16, height: 1.5, color: Colors.black87),
-                decoration: const InputDecoration(
-                  hintText: 'Start writing...',
-                  border: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  fillColor: Colors.transparent,
-                  contentPadding: EdgeInsets.zero,
-                ),
-              ),
+            const SizedBox(height: 2),
+            Text(
+              existingNote == null
+                  ? 'Capture your thought'
+                  : 'Update your note',
+              style: theme.textTheme.bodySmall,
             ),
           ],
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: _isSaving
+                ? const Center(
+                    child: SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        color: Color(0xFF171717),
+                        strokeWidth: 2.2,
+                      ),
+                    ),
+                  )
+                : _ToolbarButton(icon: LucideIcons.check, onPressed: _saveNote),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(22),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFFCF7),
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(color: const Color(0xFFE4DDD2)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Title',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    letterSpacing: 0.3,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _titleController,
+                  style: theme.textTheme.headlineMedium,
+                  decoration: const InputDecoration(
+                    hintText: 'Give your note a title',
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    filled: false,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 18),
+                  child: Divider(height: 1),
+                ),
+                Text(
+                  'Content',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    letterSpacing: 0.3,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: TextField(
+                    controller: _bodyController,
+                    maxLines: null,
+                    expands: true,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: const Color(0xFF171717),
+                    ),
+                    decoration: const InputDecoration(
+                      hintText: 'Start writing...',
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      filled: false,
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ToolbarButton extends StatelessWidget {
+  const _ToolbarButton({required this.icon, required this.onPressed});
+
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0xFFFFFCF7),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Color(0xFFE4DDD2)),
+      ),
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(18),
+        child: SizedBox(
+          width: 44,
+          height: 44,
+          child: Icon(icon, size: 18, color: const Color(0xFF171717)),
         ),
       ),
     );

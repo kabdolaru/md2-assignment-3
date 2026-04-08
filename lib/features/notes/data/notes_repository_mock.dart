@@ -14,7 +14,7 @@ class MockNotesRepository implements NotesRepository {
   Stream<List<Note>> watchNotes(String uid) {
     // Return a stream that starts with current data and then listens for changes
     final controller = StreamController<List<Note>>();
-    
+
     void pushData() {
       final list = List<Note>.from(_notesData[uid] ?? []);
       list.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
@@ -23,7 +23,7 @@ class MockNotesRepository implements NotesRepository {
 
     pushData();
     final subscription = _controller.stream.listen((_) => pushData());
-    
+
     controller.onCancel = () {
       subscription.cancel();
       controller.close();

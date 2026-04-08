@@ -14,6 +14,13 @@ class MockAuthRepository implements AuthRepository {
   Stream<String?> get authStateChanges => _controller.stream;
 
   @override
+  Future<void> onAppStart({required bool rememberMe}) async {
+    if (!rememberMe) {
+      await signOut();
+    }
+  }
+
+  @override
   Future<void> signInWithEmailAndPassword(String email, String password) async {
     await Future.delayed(const Duration(seconds: 1));
     if (password == 'password') {
@@ -25,7 +32,10 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> registerWithEmailAndPassword(String email, String password) async {
+  Future<void> registerWithEmailAndPassword(
+    String email,
+    String password,
+  ) async {
     await Future.delayed(const Duration(seconds: 1));
     _uid = 'mock_user_123';
     _controller.add(_uid);
@@ -39,7 +49,7 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<String?> getJwtToken() async {
+  Future<String?> getJwtToken({bool forceRefresh = false}) async {
     return _uid != null ? 'mock_jwt_token' : null;
   }
 

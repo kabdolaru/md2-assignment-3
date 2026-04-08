@@ -9,16 +9,25 @@ import '../../features/notes/presentation/home_screen.dart';
 import '../../features/notes/presentation/note_editor_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
+  final bootstrapState = ref.watch(authBootstrapProvider);
   final authState = ref.watch(authStateProvider);
 
   return GoRouter(
     initialLocation: '/splash',
     redirect: (context, state) {
+      final isBootstrapping = bootstrapState.isLoading;
       final isAuth = authState.value != null;
       final isSplash = state.uri.path == '/splash';
-      final isLoggingIn = state.uri.path == '/login' || state.uri.path == '/register';
+      final isLoggingIn =
+          state.uri.path == '/login' || state.uri.path == '/register';
 
-      if (authState.isLoading) return null;
+      if (isBootstrapping || authState.isLoading) {
+        return isSplash ? null : '/splash';
+      }
+
+      if (bootstrapState.hasError) {
+        return isSplash ? null : '/login';
+      }
 
       if (isSplash) {
         return isAuth ? '/home' : '/login';
@@ -31,7 +40,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (!isAuth) {
         return '/login';
       }
-      
+
       return null;
     },
     routes: [
@@ -39,10 +48,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/splash',
         builder: (context, state) => const SplashScreen(),
       ),
-      GoRoute(
-        path: '/login',
-        builder: (context, state) => const LoginScreen(),
-      ),
+      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(
         path: '/register',
         builder: (context, state) => const RegisterScreen(),

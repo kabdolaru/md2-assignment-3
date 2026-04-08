@@ -15,14 +15,26 @@ class PdfExportService {
           return [
             pw.Header(
               level: 0,
-              child: pw.Text('Aura Notes Export', style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold)),
+              child: pw.Text(
+                'Aura Notes Export',
+                style: pw.TextStyle(
+                  fontSize: 24,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
             ),
             pw.SizedBox(height: 20),
             ...notes.map((note) {
               return pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
-                  pw.Text(note.title.isEmpty ? 'Untitled' : note.title, style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+                  pw.Text(
+                    note.title.isEmpty ? 'Untitled' : note.title,
+                    style: pw.TextStyle(
+                      fontSize: 18,
+                      fontWeight: pw.FontWeight.bold,
+                    ),
+                  ),
                   pw.SizedBox(height: 8),
                   pw.Text(note.body),
                   pw.Divider(),
